@@ -10,7 +10,7 @@ from app.week_selector import HistoricalWeekSelectorMiddleware
 
 
 def seeds():
-    return [{'seed': i, 'team_key': f't{i}', 'name': f'Team {i}', 'logo_url': ''} for i in range(1, 15)]
+    return [{'seed': i, 'mamba_rank': i, 'mamba_points': 200-i, 'team_key': f't{i}', 'name': f'Team {i}', 'logo_url': ''} for i in range(1, 15)]
 
 
 def result(scores, final=True, projections=None):
@@ -18,7 +18,7 @@ def result(scores, final=True, projections=None):
             'projections': {f't{k}':v for k,v in (projections or {}).items()}}
 
 
-def test_full_tournament_ties_use_original_seed_in_every_round():
+def test_full_tournament_ties_use_mamba_rank_in_every_round():
     results = {14: result({7:50,8:100,9:100,10:100}),
                15: result({1:0,2:20,3:50,4:50,5:50,6:50,8:50,9:0}),
                16: result({3:80,4:80,5:80,6:5}), 17: result({3:100,4:100})}
@@ -145,3 +145,37 @@ def test_preview_route_before14_and_default_still_actual(monkeypatch):
     response=c.get('/?view=playoffs')
     assert response.status_code==200 and 'id="playoff-dashboard"' in response.text
     assert '"locked": false' in response.text
+
+
+def test_mamba_rank_overrides_hybrid_seed_in_every_round():
+    entrants = seeds()
+    for team in entrants:
+        team['mamba_rank'] = 15 - team['seed']
+        team['mamba_points'] = 100 + team['seed']
+    results = {w: result({i:100 for i in range(1,15)}) for w in range(14,18)}
+    rounds, champion = p.build_rounds(entrants, results, 17, True)
+    assert rounds[0]['winners'] == ['t10','t9']
+    assert rounds[1]['winners'] == ['t10','t5','t6','t9']
+    assert rounds[2]['winners'] == ['t10','t9']
+    assert champion['team_key'] == 't10'
+    assert champion['seed'] == 10 and champion['mamba_rank'] == 5
+    assert {t['team_key'] for t in rounds[1]['rows']} == {'t1','t2','t3','t4','t5','t6','t9','t10'}
+
+
+def test_seeding_preserves_mamba_totals_and_rank():
+    initial = data(13)
+    rows = p.seed_rows(initial)
+    assert rows[0]['mamba_points'] == 14 * 13
+    assert rows[-1]['mamba_points'] == 13
+    assert sorted(t['mamba_rank'] for t in rows) == list(range(1,15))
+
+
+def test_updated_heading_and_distinct_rule_bullets(monkeypatch):
+    response = client(monkeypatch,12).get('/?view=playoffs')
+    assert response.status_code == 200
+    assert 'Mamba Fantasy Football Playoffs <span>' in response.text
+    assert 'The road to the title' not in response.text
+    assert 'playoff-links' not in response.text
+    assert '<ul class="playoff-rule-notes">' in response.text
+    assert 'better final Week 13 Mamba rank' in response.text
+    assert 'better original Week 13 hybrid seed' not in response.text

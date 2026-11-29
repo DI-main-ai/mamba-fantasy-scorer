@@ -37,7 +37,7 @@
       top.append(el('span','playoff-week',`Week ${round.week}`),el('span','playoff-state',round.status));
       header.append(top,el('h3','',round.title),el('p','',round.week === 17 ? '2 teams · 1 champion' : `${round.count} teams · top ${round.advance} advance`)); card.append(header);
       const field = mode === 'projected' && !round.final ? 'projected' : 'score';
-      const rows = [...round.rows].sort((a,b) => Number(!valid(a[field]))-Number(!valid(b[field])) || (valid(a[field]) && valid(b[field]) ? b[field]-a[field] : 0) || a.seed-b.seed);
+      const rows = [...round.rows].sort((a,b) => Number(!valid(a[field]))-Number(!valid(b[field])) || (valid(a[field]) && valid(b[field]) ? b[field]-a[field] : 0) || (valid(a[field]) && valid(b[field]) ? a.mamba_rank-b.mamba_rank : a.seed-b.seed));
       const complete = rows.length === round.count && rows.every(t => valid(t[field]));
       rows.forEach((team,index) => {
         let status = '', color = '';
@@ -45,7 +45,7 @@
         else if (round.started && complete) { const advancing = index < round.advance; status = advancing ? (mode === 'projected' ? 'Projected to advance' : 'Currently advancing') : 'Below the cut'; color = advancing ? 'advancing' : ''; }
         else if (!state.locked) status = 'Provisional seed';
         card.append(teamRow(team, status, color));
-        if (index + 1 === round.advance && complete) card.append(el('div','playoff-cutoff',round.final ? (round.week === 17 ? 'Champion' : 'Advancement cutoff') : 'Advancement cutoff · ties favor better seed'));
+        if (index + 1 === round.advance && complete) card.append(el('div','playoff-cutoff',round.final ? (round.week === 17 ? 'Champion' : 'Advancement cutoff') : 'Advancement cutoff · ties favor better Mamba rank'));
       });
       if (round.missing_slots) card.append(el('div','playoff-placeholder',round.week === 15 ? '2 places reserved for the Week 14 qualifiers.' : `${round.missing_slots} places await the previous round’s final results.`));
       if (!state.locked && round.week === 14) card.append(el('p','playoff-round-note','This field can change until Week 13 is final.'));

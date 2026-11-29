@@ -1,14 +1,11 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="playoff-hero">
-    <p class="section-kicker section-kicker-gold">{{ season }} · Mamba Fantasy</p>
-    <h1>The road to the title</h1>
-    <p>Four rounds. Highest scores advance. One champion.</p>
-    <nav class="playoff-links" aria-label="League pages">
-        <a href="/?season={{ season }}&view=actual&week=13#hybrid-standings">Hybrid standings</a>
-        <a href="/scoring-log?season={{ season }}&week={{ current_week }}">Live Log</a>
-        <a href="/player-rankings">Player Rankings</a>
-    </nav>
+<section class="hero playoff-hero">
+    <div class="hero-glow hero-glow-purple"></div>
+    <div class="hero-glow hero-glow-gold"></div>
+    <div class="hero-content">
+        <h1>Mamba Fantasy Football Playoffs <span>{{ season }}</span></h1>
+    </div>
 </section>
 {% include 'playoff_view_nav.html' %}
 <section id="playoff-dashboard" aria-label="Playoff rounds">
@@ -32,12 +29,17 @@
         <details class="playoff-rules"><summary>Format &amp; tiebreakers</summary>
             <p>Week 13 final hybrid standings determine the original seeds. The top 10 qualify.</p>
             <ul><li>Week 14: seeds 7–10 compete; the two highest scores advance.</li><li>Week 15: eight teams compete; the four highest scores advance.</li><li>Week 16: four teams compete; the two highest scores advance.</li><li>Week 17: the higher-scoring finalist wins.</li></ul>
-            <p>Every tied playoff score favors the better original Week 13 hybrid seed. Scores reset each round. Only completed actual results advance teams; live projections use actual starting lineups.</p>
-            <p>Completed round scores are rechecked for Yahoo stat corrections.</p>
+            <ul class="playoff-rule-notes">
+                <li>Tied playoff scores favor the better final Week 13 Mamba rank, based on total regular-season Mamba Points.</li>
+                <li>Scores reset each round.</li>
+                <li>Only completed actual results advance teams.</li>
+                <li>Live projections use each team's actual starting lineup.</li>
+                <li>Completed round scores are rechecked for Yahoo stat corrections.</li>
+            </ul>
         </details>
     </div>
     <details class="playoff-outside"><summary id="playoff-outside-label">Outside the playoff field</summary><div id="playoff-outside-teams"></div></details>
 </section>
 <script id="playoff-initial-state" type="application/json">{{ playoff_state | tojson }}</script>
-<script src="{{ url_for('static', path='js/playoffs.js') }}?v=1"></script>
+<script src="{{ url_for('static', path='js/playoffs.js') }}?v=2"></script>
 {% endblock %}

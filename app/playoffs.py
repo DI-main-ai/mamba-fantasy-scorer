@@ -63,7 +63,8 @@ def seed_rows(data):
     _, ranks = build_yahoo_snapshot(data['yahoo_teams'], weeks, numbers)
     ordered = build_hybrid_standings(weeks, ranks)
     teams = {t['name']: t for t in data['teams']}
-    return [{'seed': row.final_rank, 'team_key': teams[row.team_name]['team_key'],
+    return [{'seed': row.final_rank, 'mamba_rank': row.mamba_rank,
+             'mamba_points': row.mamba_points, 'team_key': teams[row.team_name]['team_key'],
              'name': row.team_name, 'logo_url': teams[row.team_name].get('logo_url', '')}
             for row in ordered]
 
@@ -116,7 +117,7 @@ def build_rounds(seeds, results, current_week, locked):
         for row in rows:
             if final:
                 row['projected'] = row['score']
-        rows.sort(key=lambda t: (t['score'] is None, -(t['score'] or 0), t['seed']))
+        rows.sort(key=lambda t: (t['score'] is None, -(t['score'] or 0), t['mamba_rank'] if t['score'] is not None else t['seed']))
         winners = {t['team_key'] for t in rows[:advance]} if final else set()
         rounds.append({'week': week, 'title': title, 'count': count, 'advance': advance,
                        'rows': rows, 'final': final, 'started': started,
@@ -145,7 +146,7 @@ def load_playoffs(request, data, season):
             current = max(current, int(metadata.get('current_week') or current))
         except Exception:
             warnings.append('League week verification is delayed; showing the latest available round.')
-    seed_key = f'{PREFIX}:{league}:seeds'
+    seed_key = f'{PREFIX}:{league}:seeds:mamba-v2'
     saved = _memory.get(seed_key) or _read_json(seed_key)
     locked = bool(saved)
     regular = None

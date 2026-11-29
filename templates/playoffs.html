@@ -4,7 +4,13 @@
     <div class="hero-glow hero-glow-purple"></div>
     <div class="hero-glow hero-glow-gold"></div>
     <svg class="playoff-trophy-watermark" viewBox="0 0 200 240" aria-hidden="true" focusable="false">
-        <path d="M55 25h90v55c0 40-20 60-45 60S55 120 55 80V25Z" fill="currentColor"/>
+        <defs>
+            <mask id="playoff-mamba-engraving" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="240" style="mask-type:luminance">
+                <rect width="200" height="240" fill="white"/>
+                <image href="{{ url_for('static', path='images/mamba-logo-transparent.png') }}" x="72" y="47" width="56" height="70" preserveAspectRatio="xMidYMid meet" style="filter:brightness(0)"/>
+            </mask>
+        </defs>
+        <path d="M55 25h90v55c0 40-20 60-45 60S55 120 55 80V25Z" fill="currentColor" mask="url(#playoff-mamba-engraving)"/>
         <path d="M55 40H25v30c0 35 20 50 43 50M145 40h30v30c0 35-20 50-43 50" fill="none" stroke="currentColor" stroke-width="12"/>
         <path d="M91 133h18v55h-18zM66 187h68v14H66zM50 201h100v20H50z" fill="currentColor"/>
     </svg>

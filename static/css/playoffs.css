@@ -1,7 +1,8 @@
 /* Four view choices retain comfortable tap targets on narrow screens. */
 @media(max-width:700px){.projection-mode-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px}.projection-mode-option{min-height:42px;text-align:center}}
-/* Match the regular dashboard heading while omitting its navigation buttons. */
+/* Keep the playoff heading and view choices in the same hero card. */
 .hero.playoff-hero{min-height:0;grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:24px}
+.playoff-hero .projection-mode-wrap{margin:32px 0 0}
 .playoff-rule-notes{list-style-type:square;border-top:1px solid #44364f;margin-top:20px;padding-top:12px}
 .playoff-rule-notes li::marker{color:#d8b75f}
 

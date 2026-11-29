@@ -5,9 +5,9 @@
     <div class="hero-glow hero-glow-gold"></div>
     <div class="hero-content">
         <h1>Mamba Fantasy Football Playoffs <span>{{ season }}</span></h1>
+        {% include 'playoff_view_nav.html' %}
     </div>
 </section>
-{% include 'playoff_view_nav.html' %}
 <section id="playoff-dashboard" aria-label="Playoff rounds">
     <div class="playoff-heading">
         <div><h2>Playoffs</h2><p id="playoff-seed-note"></p></div>

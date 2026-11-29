@@ -3,8 +3,14 @@
 <section class="hero playoff-hero">
     <div class="hero-glow hero-glow-purple"></div>
     <div class="hero-glow hero-glow-gold"></div>
+    <svg class="playoff-trophy-watermark" viewBox="0 0 200 240" aria-hidden="true" focusable="false">
+        <path d="M55 25h90v55c0 40-20 60-45 60S55 120 55 80V25Z" fill="currentColor"/>
+        <path d="M55 40H25v30c0 35 20 50 43 50M145 40h30v30c0 35-20 50-43 50" fill="none" stroke="currentColor" stroke-width="12"/>
+        <path d="M91 133h18v55h-18zM66 187h68v14H66zM50 201h100v20H50z" fill="currentColor"/>
+    </svg>
     <div class="hero-content">
-        <h1>Mamba Fantasy Football Playoffs <span>{{ season }}</span></h1>
+        <h1 aria-label="Mamba Fantasy Football Playoffs {{ season }}"><span class="playoff-brand-title">Mamba Fantasy Football</span><span class="playoff-title">PLAYOFFS</span><span class="playoff-year">{{ season }}</span></h1>
+        <p class="playoff-stakes" id="playoff-stakes">10 teams. 1 champion.</p>
         {% include 'playoff_view_nav.html' %}
     </div>
 </section>
@@ -21,7 +27,7 @@
     <div id="playoff-warnings" role="status"></div>
     <div id="playoff-champion"></div>
     <nav class="playoff-round-nav" aria-label="Choose playoff round">
-        {% for week in [14,15,16,17] %}<button type="button" data-round="{{ week }}" aria-pressed="false">Week {{ week }}<small>{{ {14:'Play-in',15:'Quarterfinals',16:'Semifinals',17:'Final'}[week] }}</small></button>{% endfor %}
+        {% for week in [14,15,16,17] %}<button type="button" data-round="{{ week }}" aria-pressed="false">Week {{ week }}<small>{{ {14:'Play-in',15:'Quarterfinals',16:'Semifinals',17:'Championship'}[week] }}</small></button>{% endfor %}
     </nav>
     <div class="playoff-rounds" id="playoff-rounds"></div>
     <div class="playoff-footer-grid">
@@ -41,5 +47,5 @@
     <details class="playoff-outside"><summary id="playoff-outside-label">Outside the playoff field</summary><div id="playoff-outside-teams"></div></details>
 </section>
 <script id="playoff-initial-state" type="application/json">{{ playoff_state | tojson }}</script>
-<script src="{{ url_for('static', path='js/playoffs.js') }}?v=2"></script>
+<script src="{{ url_for('static', path='js/playoffs.js') }}?v=4"></script>
 {% endblock %}

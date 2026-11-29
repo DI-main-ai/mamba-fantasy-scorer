@@ -21,7 +21,17 @@
     if (status) row.append(el('div', 'playoff-status', status));
     return row;
   }
+  function remainingTeams(rounds) {
+    let remaining = 10;
+    for (const round of rounds) {
+      if (!round.final) break;
+      remaining = round.week === 14 ? 8 : round.advance;
+    }
+    return remaining;
+  }
   function render() {
+    const remaining = remainingTeams(state.rounds);
+    $('playoff-stakes').textContent = state.champion ? 'One champion. Mamba forever.' : `${remaining} teams${remaining < 10 ? ' remain' : ''}. 1 champion.`;
     $('playoff-seed-note').textContent = state.locked ? 'Seeds locked to the final Week 13 hybrid standings.' : `Seeding preview through Week ${state.seed_through_week}. Seeds lock when Week 13 is final.`;
     $('playoff-sort-note').textContent = mode === 'actual' ? 'Ordered by actual scores. Live projections appear below each score.' : 'Ordered by projected final scores from actual starting lineups. Only final actual results advance teams.';
     const date = new Date(state.updated * 1000).toLocaleString();
@@ -29,9 +39,15 @@
     $('playoff-header-status').textContent = `Updated ${new Date(state.updated * 1000).toLocaleTimeString()}`;
     $('playoff-warnings').replaceChildren(...state.warnings.map(w => el('p','playoff-warning',w)));
     document.querySelectorAll('[data-score-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scoreMode === mode)));
-    document.querySelectorAll('[data-round]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.round) === selectedRound)));
+    document.querySelectorAll('[data-round]').forEach(b => {
+      const week = Number(b.dataset.round), round = state.rounds.find(r => r.week === week);
+      b.setAttribute('aria-pressed', String(week === selectedRound));
+      b.classList.toggle('is-complete', Boolean(round && round.final));
+      b.classList.toggle('is-current', week === state.active_round && !round?.final);
+      b.setAttribute('aria-label', `Week ${week}, ${round?.title || ''}${round?.final ? ', completed' : week === state.active_round ? ', current round' : ', upcoming'}`);
+    });
     const cards = state.rounds.map(round => {
-      const card = el('article', `playoff-round${round.week === state.active_round ? ' is-current' : ''}${round.week === selectedRound ? ' is-selected' : ''}`);
+      const card = el('article', `playoff-round${round.week === state.active_round ? ' is-current' : ''}${round.week === selectedRound ? ' is-selected' : ''}${round.week === 17 ? ' playoff-final' : ''}`);
       card.setAttribute('aria-label', `Week ${round.week} ${round.title}`);
       const header = el('header','playoff-round-header'), top = el('div');
       top.append(el('span','playoff-week',`Week ${round.week}`),el('span','playoff-state',round.status));
@@ -58,7 +74,7 @@
     $('playoff-outside-label').textContent = state.locked ? 'Did not qualify · seeds 11 and below' : 'Currently outside the playoff field';
     $('playoff-outside-teams').replaceChildren(...state.outside.map(t => teamRow(t, '', '', false)));
     $('playoff-champion').replaceChildren();
-    if (state.champion) { const banner = el('div','playoff-champion-card'); banner.append(el('h3','',`${state.season} Mamba Champion`),teamRow(state.champion,'Champion','advancing')); $('playoff-champion').append(banner); }
+    if (state.champion) { const banner = el('div','playoff-champion-card'); banner.append(el('p','playoff-champion-eyebrow','THE TITLE IS CLAIMED'),el('h3','',`${state.season} Mamba Champion`),teamRow(state.champion,'Champion','advancing')); $('playoff-champion').append(banner); }
   }
   document.querySelectorAll('[data-score-mode]').forEach(b => b.addEventListener('click', () => {mode = b.dataset.scoreMode; render();}));
   document.querySelectorAll('[data-round]').forEach(b => b.addEventListener('click', () => {selectedRound = Number(b.dataset.round); manualRound = true; render();}));

@@ -173,7 +173,7 @@ def test_seeding_preserves_mamba_totals_and_rank():
 def test_updated_heading_and_distinct_rule_bullets(monkeypatch):
     response = client(monkeypatch,12).get('/?view=playoffs')
     assert response.status_code == 200
-    assert 'Mamba Fantasy Football Playoffs <span>' in response.text
+    assert 'aria-label="Mamba Fantasy Football Playoffs ' in response.text
     assert 'The road to the title' not in response.text
     assert 'playoff-links' not in response.text
     assert '<ul class="playoff-rule-notes">' in response.text

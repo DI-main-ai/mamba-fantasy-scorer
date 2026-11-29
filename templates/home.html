@@ -69,12 +69,13 @@
     </div>
 </section>
 
-{% if projection_enabled or ros_enabled %}
+{% if projection_enabled or ros_enabled or playoffs_enabled %}
 <div class="projection-mode-wrap">
     <div class="projection-mode-toggle" role="group" aria-label="Standings view">
         <a class="projection-mode-option {% if view_mode == 'actual' %}is-active{% endif %}" href="/?season={{ season }}&view=actual">Actual</a>
         <a class="projection-mode-option {% if view_mode == 'projected' %}is-active{% endif %}" href="/?season={{ season }}&view=projected">Current Week Projected</a>
         {% if ros_enabled %}<a class="projection-mode-option {% if view_mode == 'ros' %}is-active{% endif %}" href="/?season={{ season }}&view=ros">ROS (Week {{ ros_end_week }}) Projected</a>{% endif %}
+        {% if playoffs_enabled %}<a class="projection-mode-option" href="/?season={{ season }}&view=playoffs">Playoffs</a>{% endif %}
     </div>
     <span class="projection-mode-note">
         {% if view_mode == 'ros' %}

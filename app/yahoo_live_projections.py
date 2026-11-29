@@ -15,8 +15,8 @@ _validated = {}
 RESERVES = {'BN', 'IR', 'IR+', 'IL', 'IL+', 'NA'}
 
 
-def completed_teams(week):
-    year = datetime.now(timezone.utc).year
+def completed_teams(week, season=None):
+    year = season if season is not None else datetime.now(timezone.utc).year
     url = f'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={year}&seasontype=2&week={week}'
     with urllib.request.urlopen(url, timeout=20) as response:
         payload = json.load(response)
@@ -45,7 +45,7 @@ def player_projection(resource, week, finished=None):
     raise RuntimeError('Yahoo omitted a starter projection; retaining the previous dashboard.')
 
 
-def live_team_totals(request, league_key, week, expected_keys):
+def live_team_totals(request, league_key, week, expected_keys, season=None):
     from app.ros_projection import SOURCE_LEAGUE, public_get, scoring_signature
     now = time.time()
     if now - _validated.get(league_key, 0) > 3600:
@@ -69,7 +69,7 @@ def live_team_totals(request, league_key, week, expected_keys):
         starters[key] = [p for p in players if p['roster_slot'] not in RESERVES]
     if set(starters) != set(expected_keys):
         raise RuntimeError('Yahoo omitted a team lineup.')
-    finished = completed_teams(week)
+    finished = completed_teams(week) if season is None else completed_teams(week, season)
     keys = sorted({p['player_key'] for players in starters.values() for p in players})
 
     def batch(batch_keys):

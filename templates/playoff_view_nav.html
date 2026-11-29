@@ -1,0 +1,8 @@
+<div class="projection-mode-wrap">
+<nav class="projection-mode-toggle" aria-label="Standings view">
+<a class="projection-mode-option {% if view_mode == 'actual' %}is-active{% endif %}" href="/?season={{ season }}&view=actual{% if current_week > 13 %}&week=13{% endif %}">Actual</a>
+<a class="projection-mode-option" href="/?season={{ season }}&view=projected">Current Week Projected</a>
+<a class="projection-mode-option" href="/?season={{ season }}&view=ros">ROS (Week 13) Projected</a>
+<a class="projection-mode-option {% if view_mode == 'playoffs' %}is-active{% endif %}" href="/?season={{ season }}&view=playoffs" {% if view_mode == 'playoffs' %}aria-current="page"{% endif %}>Playoffs</a>
+</nav>
+</div>

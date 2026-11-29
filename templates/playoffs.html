@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="playoff-hero">
+    <p class="section-kicker section-kicker-gold">{{ season }} · Mamba Fantasy</p>
+    <h1>The road to the title</h1>
+    <p>Four rounds. Highest scores advance. One champion.</p>
+    <nav class="playoff-links" aria-label="League pages">
+        <a href="/?season={{ season }}&view=actual&week=13#hybrid-standings">Hybrid standings</a>
+        <a href="/scoring-log?season={{ season }}&week={{ current_week }}">Live Log</a>
+        <a href="/player-rankings">Player Rankings</a>
+    </nav>
+</section>
+{% include 'playoff_view_nav.html' %}
+<section id="playoff-dashboard" aria-label="Playoff rounds">
+    <div class="playoff-heading">
+        <div><h2>Playoffs</h2><p id="playoff-seed-note"></p></div>
+        <div class="playoff-score-toggle" role="group" aria-label="Order teams by">
+            <button type="button" data-score-mode="actual" aria-pressed="true">Actual</button>
+            <button type="button" data-score-mode="projected" aria-pressed="false">Projected</button>
+        </div>
+    </div>
+    <p class="playoff-explanation" id="playoff-sort-note">Ordered by actual scores. Live projections appear below each score.</p>
+    <p class="playoff-updated" id="playoff-updated" role="status"></p>
+    <div id="playoff-warnings" role="status"></div>
+    <div id="playoff-champion"></div>
+    <nav class="playoff-round-nav" aria-label="Choose playoff round">
+        {% for week in [14,15,16,17] %}<button type="button" data-round="{{ week }}" aria-pressed="false">Week {{ week }}<small>{{ {14:'Play-in',15:'Quarterfinals',16:'Semifinals',17:'Final'}[week] }}</small></button>{% endfor %}
+    </nav>
+    <div class="playoff-rounds" id="playoff-rounds"></div>
+    <div class="playoff-footer-grid">
+        <section class="playoff-byes"><h3>Week 14 byes</h3><p>Seeds 1–6 enter in Week 15.</p><div id="playoff-bye-teams"></div></section>
+        <details class="playoff-rules"><summary>Format &amp; tiebreakers</summary>
+            <p>Week 13 final hybrid standings determine the original seeds. The top 10 qualify.</p>
+            <ul><li>Week 14: seeds 7–10 compete; the two highest scores advance.</li><li>Week 15: eight teams compete; the four highest scores advance.</li><li>Week 16: four teams compete; the two highest scores advance.</li><li>Week 17: the higher-scoring finalist wins.</li></ul>
+            <p>Every tied playoff score favors the better original Week 13 hybrid seed. Scores reset each round. Only completed actual results advance teams; live projections use actual starting lineups.</p>
+            <p>Completed round scores are rechecked for Yahoo stat corrections.</p>
+        </details>
+    </div>
+    <details class="playoff-outside"><summary id="playoff-outside-label">Outside the playoff field</summary><div id="playoff-outside-teams"></div></details>
+</section>
+<script id="playoff-initial-state" type="application/json">{{ playoff_state | tojson }}</script>
+<script src="{{ url_for('static', path='js/playoffs.js') }}?v=1"></script>
+{% endblock %}

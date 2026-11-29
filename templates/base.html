@@ -26,6 +26,7 @@
 .header-week-arrow:focus-visible { outline:2px solid var(--gold,#fdb927); outline-offset:2px; }
 @media(max-width:700px) { .header-week-arrow { width:40px; height:40px; } .header-week-nav { gap:4px; } }
 </style>
+<link rel="stylesheet" href="{{ url_for('static', path='css/playoffs.css') }}?v=1">
 </head>
 <body{% if view_mode in ['projected', 'ros'] %} class="projected-mode{% if view_mode == 'ros' %} ros-mode{% endif %}"{% endif %}>
     <header class="site-header">
@@ -40,11 +41,13 @@
                     {% set nav_current = current_week|int %}
                     {% set previous = nav_weeks|select('lt', nav_current)|list %}
                     {% set following = nav_weeks|select('gt', nav_current)|list %}
-                    {% if previous and view_mode not in ['projected', 'ros'] %}<a class="header-week-arrow" href="/?season={{ season }}&amp;week={{ previous[-1] }}&amp;view=actual" aria-label="Previous week: Week {{ previous[-1] }}" title="Previous week">‹</a>{% endif %}
-                    <span class="week-label">{% if rankings_header %}Player Ranks{% elif view_mode == 'ros' %}ROS{% else %}Week {{ current_week }}{% endif %}</span>
-                    {% if following and view_mode not in ['projected', 'ros'] %}<a class="header-week-arrow" href="/?season={{ season }}&amp;week={{ following[0] }}&amp;view=actual" aria-label="Next week: Week {{ following[0] }}" title="Next week">›</a>{% endif %}
+                    {% if previous and view_mode not in ['projected', 'ros', 'playoffs'] %}<a class="header-week-arrow" href="/?season={{ season }}&amp;week={{ previous[-1] }}&amp;view=actual" aria-label="Previous week: Week {{ previous[-1] }}" title="Previous week">‹</a>{% endif %}
+                    <span class="week-label">{% if rankings_header %}Player Ranks{% elif view_mode == 'playoffs' %}Playoffs{% elif view_mode == 'ros' %}ROS{% else %}Week {{ current_week }}{% endif %}</span>
+                    {% if following and view_mode not in ['projected', 'ros', 'playoffs'] %}<a class="header-week-arrow" href="/?season={{ season }}&amp;week={{ following[0] }}&amp;view=actual" aria-label="Next week: Week {{ following[0] }}" title="Next week">›</a>{% endif %}
                     </nav></div>
-                {% if scoring_log_header %}
+                {% if view_mode == 'playoffs' %}
+                <div class="yahoo-refresh-status"><span class="yahoo-refresh-time" id="playoff-header-status">Loading playoff scores…</span></div>
+                {% elif scoring_log_header %}
                 <div id="scoring-log-refresh-status" class="yahoo-refresh-status {% if scoring_log_active %}is-live{% endif %} {% if scoring_log_error %}is-stale{% endif %}">
                     <span class="yahoo-refresh-dot" aria-hidden="true"></span><span class="yahoo-refresh-mode">{% if scoring_log_active and not scoring_log_error %}LIVE LOG{% else %}Scoring Log{% endif %}</span><span class="yahoo-refresh-time" id="scoring-log-refresh-time">{% if scoring_log_last_success %}Updated recently{% else %}Initializing collector{% endif %}</span>
                 </div>

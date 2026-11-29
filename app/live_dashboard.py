@@ -213,12 +213,25 @@ def live_dashboard_home(
     request: Request,
     season: Optional[int] = Query(default=None, ge=2000, le=2100),
     week: Optional[int] = Query(default=None, ge=1, le=18),
-    view: str = Query(default="actual"),
+    view: str = Query(default=""),
 ):
     selected_season = season if season is not None else _latest_available_season(request)
     data = load_cached_yahoo_dashboard_data(
-        request=request, season=selected_season, requested_week=None if view.lower() in {"projected", "ros"} else week
+        request=request, season=selected_season, requested_week=None if view.lower() in {"projected", "ros", "playoffs"} else week
     )
+
+    playoffs_enabled = selected_season >= 2026
+    if not view and week is None and playoffs_enabled and int(data.get("maximum_week") or 0) >= 14:
+        view = "playoffs"
+    if view.lower() == "playoffs" and playoffs_enabled:
+        from app.playoffs import load_playoffs
+        state = load_playoffs(request, data, selected_season)
+        return templates.TemplateResponse("playoffs.html", {
+            "request": request, "page_title": "Mamba Playoffs", "season": selected_season,
+            "current_week": state["current_week"], "available_weeks": [],
+            "view_mode": "playoffs", "playoffs_enabled": True, "ros_enabled": True,
+            "ros_end_week": END_WEEK, "playoff_state": state,
+        })
 
     refresh_meta = data.get("_refresh_meta", {})
     current_calendar_season = datetime.now(timezone.utc).year
@@ -290,11 +303,12 @@ def live_dashboard_home(
             selected_season == current_calendar_season
             and int(data.get("current_week") or 0) == int(data.get("maximum_week") or 0)
         ),
-        "live_refresh_requested_week": None if view.lower() in {"projected", "ros"} else week,
+        "live_refresh_requested_week": None if view.lower() in {"projected", "ros", "playoffs"} else week,
         "hybrid_scoring_enabled": hybrid_scoring_enabled,
         "standings_end_week": standings_end_week,
         "view_mode": view_mode,
         "ros_enabled": ros_enabled,
+        "playoffs_enabled": playoffs_enabled,
         "ros_state": ros_state,
         "ros_end_week": END_WEEK,
         "projection_enabled": projection_enabled,
@@ -408,3 +422,9 @@ def live_dashboard_home(
             "show_bottom_matchups": view_mode != "ros",
         },
     )
+
+@live_dashboard_router.get("/api/playoffs")
+def playoff_data(request: Request, season: int = Query(..., ge=2000, le=2100)):
+    from app.playoffs import load_playoffs
+    data = load_cached_yahoo_dashboard_data(request=request, season=season, requested_week=None)
+    return load_playoffs(request, data, season)

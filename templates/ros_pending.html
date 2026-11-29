@@ -4,6 +4,7 @@
 <a class="projection-mode-option" href="/?season={{ season }}&view=actual">Actual</a>
 <a class="projection-mode-option" href="/?season={{ season }}&view=projected">Current Week Projected</a>
 <a class="projection-mode-option is-active" href="/?season={{ season }}&view=ros">ROS (Week {{ ros_end_week }}) Projected</a>
+{% if playoffs_enabled %}<a class="projection-mode-option" href="/?season={{ season }}&view=playoffs">Playoffs</a>{% endif %}
 </div></div>
 <section class="ros-summary"><h1>Preparing the rest-of-season forecast</h1><p id="ros-status" role="status">Fetching weekly Yahoo projections and optimizing current rosters. This first refresh can take a few minutes.</p><p>Actual and Current Week Projected are available while this loads.</p></section>
 <script>

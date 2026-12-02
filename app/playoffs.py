@@ -230,22 +230,26 @@ def load_playoffs(request, data, season):
             except Exception:
                 results[current]['projection_error'] = True
                 warnings.append('Live projections are temporarily unavailable; actual scores are still shown.')
-    # Preview the play-in using the selected Week 14 starters even before
-    # regular-season seeds lock. Forecasts never advance provisional entrants.
-    if current < 14:
-        preview_keys = {t['team_key'] for t in seeds if 7 <= t['seed'] <= 10}
-        if len(preview_keys) == 4:
-            try:
-                preview, stamp, stale = cached(f"{league}:preview:14:{','.join(sorted(preview_keys))}", 45,
-                    lambda: live_team_totals(request, league, 14, preview_keys, season=season))
-                results[14] = {'projections': {key: value['total'] for key, value in preview.items()},
-                               'projection_error': stale}
-                updated.append(stamp)
-                if stale:
-                    warnings.append('Week 14 projections are temporarily stale; showing the last available totals.')
-            except Exception:
-                results[14] = {'projection_error': True}
-                warnings.append('Week 14 starter projections are temporarily unavailable; retrying automatically.')
+    # Fetch each upcoming round's selected starters as soon as entrants exist.
+    # Before seeds lock, this includes the play-in and six provisional bye teams.
+    # Later rounds gain entrants only from completed actual results.
+    preview_rounds, _ = build_rounds(seeds, results, current, locked)
+    for preview_round in preview_rounds:
+        week = preview_round['week']
+        preview_keys = {t['team_key'] for t in preview_round['rows']}
+        if week <= current or not preview_keys or preview_round['final']:
+            continue
+        try:
+            preview, stamp, stale = cached(f"{league}:preview:{week}:{','.join(sorted(preview_keys))}", 45,
+                lambda: live_team_totals(request, league, week, preview_keys, season=season))
+            results.setdefault(week, {}).update(
+                projections={key: value['total'] for key, value in preview.items()}, projection_error=stale)
+            updated.append(stamp)
+            if stale:
+                warnings.append(f'Week {week} projections are temporarily stale; showing the last available totals.')
+        except Exception:
+            results.setdefault(week, {})['projection_error'] = True
+            warnings.append(f'Week {week} starter projections are temporarily unavailable; retrying automatically.')
     rounds, champion = build_rounds(seeds, results, current, locked)
     return {'season': season, 'current_week': current, 'active_round': max(14, min(current, 17)),
             'locked': locked, 'seeds': seeds, 'byes': seeds[:6], 'outside': seeds[10:],

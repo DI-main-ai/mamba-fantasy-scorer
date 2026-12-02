@@ -220,9 +220,30 @@ def test_week14_preview_projections_visible_without_locking_or_advancing(monkeyp
         return {key: {'total': 101.25} for key in keys}
     monkeypatch.setattr(p, 'live_team_totals', totals)
     state = p.load_playoffs(None, initial, initial['season'])
-    assert calls == [(14, {'t7','t8','t9','t10'})]
+    assert calls == [(14, {'t7','t8','t9','t10'}), (15, {'t1','t2','t3','t4','t5','t6'})]
     playin = state['rounds'][0]
     assert not state['locked'] and not playin['final']
     assert all(t['projected'] == 101.25 and t['score'] is None for t in playin['rows'])
     assert all(t['projected'] == 101.25 for m in playin['matchups'] for t in m['teams'])
     assert playin['winners'] == [] and len(state['rounds'][1]['rows']) == 6
+
+
+@pytest.mark.parametrize('current, upcoming, expected', [(15,16,{'t5','t6','t9','t10'}), (16,17,{'t9','t10'})])
+def test_next_round_projections_load_as_soon_as_previous_round_final(monkeypatch, current, upcoming, expected):
+    initial = data(current)
+    monkeypatch.setattr(p, 'load_cached_yahoo_dashboard_data', lambda *a, **kw: data(13))
+    monkeypatch.setattr(p, 'seed_rows', lambda d: seeds())
+    monkeypatch.setattr(p, 'nfl_week_finished', lambda *args: True)
+    monkeypatch.setattr(p, '_fantasy_get', lambda *args: {})
+    monkeypatch.setattr(p, 'weekly_scores', lambda *args: {f't{i}':float(i) for i in range(1,15)})
+    monkeypatch.setattr(p, 'cached', lambda key, ttl, fn: (fn(),100,False))
+    calls=[]
+    def totals(request, league, week, keys, season=None):
+        calls.append((week,keys))
+        return {k:{'total':111.11} for k in keys}
+    monkeypatch.setattr(p,'live_team_totals',totals)
+    state=p.load_playoffs(None,initial,initial['season'])
+    assert calls == [(upcoming,expected)]
+    next_round=next(r for r in state['rounds'] if r['week']==upcoming)
+    assert all(t['projected']==111.11 and t['score'] is None for t in next_round['rows'])
+    assert not next_round['final'] and next_round['winners']==[]

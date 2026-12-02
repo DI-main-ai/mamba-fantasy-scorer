@@ -4,11 +4,13 @@
 
 {% block content %}
 <section class="matchup-detail-shell">
-    <a class="matchup-detail-back" href="{{ back_url }}">← Back to Week {{ current_week }} matchups</a>
+    <a class="matchup-detail-back" href="{{ back_url }}">{{ back_label | default("← Back to Week " ~ current_week ~ " matchups") }}</a>
 
     <div class="matchup-detail-heading">
         <p class="section-kicker section-kicker-gold">Yahoo Lineup Breakdown</p>
-        <h1>Week {{ current_week }} Matchup</h1>
+        <h1>{{ detail_heading | default("Week " ~ current_week ~ " Matchup") }}</h1>
+        {% if playoff_preview %}<p>Provisional matchup: seeds lock after Week 13. Lineups below are Yahoo’s Week 14 selections.</p>{% endif %}
+        {% if roster_stale %}<p>Yahoo lineup refresh is delayed; showing the last available roster.</p>{% endif %}
         <p>Starter and bench fantasy points from Yahoo for this head-to-head matchup.</p>
     </div>
 

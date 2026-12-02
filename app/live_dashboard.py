@@ -428,3 +428,37 @@ def playoff_data(request: Request, season: int = Query(..., ge=2000, le=2100)):
     from app.playoffs import load_playoffs
     data = load_cached_yahoo_dashboard_data(request=request, season=season, requested_week=None)
     return load_playoffs(request, data, season)
+
+
+@live_dashboard_router.get("/playoffs/matchup", response_class=HTMLResponse)
+def playoff_matchup_detail(request: Request, season: int = Query(..., ge=2000, le=2100), seed: int = Query(..., ge=7, le=8)):
+    from fastapi import HTTPException
+    from app.playoffs import load_playoffs, cached
+    from app.yahoo_matchup_detail import _load_team_roster
+    data = load_cached_yahoo_dashboard_data(request=request, season=season, requested_week=None)
+    state = load_playoffs(request, data, season)
+    playin = state['rounds'][0]
+    pair = next((m for m in playin['matchups'] if m['seed'] == seed), None)
+    if not pair or len(pair['teams']) != 2:
+        raise HTTPException(status_code=404, detail="Both play-in teams are not available yet.")
+    details = []
+    roster_stale = False
+    for team in pair['teams']:
+        key = f"{data['league_key']}:playin-roster:14:{team['team_key']}"
+        try:
+            roster, _, stale = cached(key, 40, lambda team=team: _load_team_roster(request, data['league_key'], team, 14))
+        except Exception:
+            raise HTTPException(status_code=503, detail="Yahoo Week 14 lineups are temporarily unavailable. Please try again shortly.")
+        roster_stale = roster_stale or stale
+        # Totals come from the same live playoff state, not a cached roster header.
+        roster.update(name=team['name'], logo_url=team.get('logo_url', ''), score=team['score'],
+                      projected_score=team['projected'], is_winner=pair['winner'] == team['team_key'])
+        details.append(roster)
+    return templates.TemplateResponse("matchup_detail.html", {
+        'request': request, 'page_title': 'Week 14 Play-in - Mamba Fantasy',
+        'season': season, 'current_week': 14, 'teams': details,
+        'detail_heading': f"Week 14 Play-in · Seed {seed} vs Seed {17-seed}",
+        'playoff_preview': not state['locked'], 'roster_stale': roster_stale, 'projection_enabled': True,
+        'back_url': f"/?season={season}&view=playoffs", 'back_label': '← Back to Playoffs',
+        'matchup_auto_refresh_enabled': True, 'matchup_refresh_seconds': 45,
+    })

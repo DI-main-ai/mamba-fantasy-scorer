@@ -40,7 +40,7 @@
         <section class="playoff-byes"><h3>Week 14 byes</h3><p>Seeds 1–6 enter in Week 15.</p><div id="playoff-bye-teams"></div></section>
         <details class="playoff-rules"><summary>Format &amp; tiebreakers</summary>
             <p>Week 13 final hybrid standings determine the original seeds. The top 10 qualify.</p>
-            <ul><li>Week 14: seeds 7–10 compete; the two highest scores advance.</li><li>Week 15: eight teams compete; the four highest scores advance.</li><li>Week 16: four teams compete; the two highest scores advance.</li><li>Week 17: the higher-scoring finalist wins.</li></ul>
+            <ul><li>Week 14: seed 7 plays seed 10, and seed 8 plays seed 9. The winner of each head-to-head matchup advances.</li><li>Week 15: eight teams compete; the four highest scores advance.</li><li>Week 16: four teams compete; the two highest scores advance.</li><li>Week 17: the higher-scoring finalist wins.</li></ul>
             <ul class="playoff-rule-notes">
                 <li>Tied playoff scores favor the better final Week 13 Mamba rank, based on total regular-season Mamba Points.</li>
                 <li>Scores reset each round.</li>
@@ -53,5 +53,5 @@
     <details class="playoff-outside"><summary id="playoff-outside-label">Outside the playoff field</summary><div id="playoff-outside-teams"></div></details>
 </section>
 <script id="playoff-initial-state" type="application/json">{{ playoff_state | tojson }}</script>
-<script src="{{ url_for('static', path='js/playoffs.js') }}?v=4"></script>
+<script src="{{ url_for('static', path='js/playoffs.js') }}?v=5"></script>
 {% endblock %}

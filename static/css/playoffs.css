@@ -67,3 +67,10 @@ body.playoffs-mode{background:radial-gradient(ellipse at 80% 0%,#392d141f,transp
  .playoff-champion-card img,.playoff-champion-card .playoff-avatar{width:48px;height:48px}
  .playoff-champion-card .playoff-score{grid-column:2;text-align:left}
 }
+
+/* Week 14 uses two fixed head-to-head play-ins. */
+.playoff-playin-matchup{display:block;margin:12px 10px;border:1px solid rgba(215,180,95,.35);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;background:rgba(255,255,255,.025)}
+.playoff-playin-matchup:hover,.playoff-playin-matchup:focus-visible{border-color:#eac76e;outline:2px solid rgba(234,199,110,.3);outline-offset:2px}
+.playoff-playin-label{padding:10px 12px;font-size:12px;font-weight:800;color:#eac76e;border-bottom:1px solid rgba(255,255,255,.08)}
+.playoff-playin-link{padding:12px;font-size:12px;font-weight:800;color:#eac76e;border-top:1px solid rgba(255,255,255,.08)}
+.playoff-playin-matchup .playoff-team{margin:0;border-radius:0}

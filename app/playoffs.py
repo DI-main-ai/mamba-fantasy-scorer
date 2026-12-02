@@ -1,4 +1,4 @@
-"""Mamba's scoring-pool playoffs, independent of Yahoo's bracket pairings."""
+"""Mamba's custom playoffs, independent of Yahoo's bracket pairings."""
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 import json
@@ -118,9 +118,18 @@ def build_rounds(seeds, results, current_week, locked):
             if final:
                 row['projected'] = row['score']
         rows.sort(key=lambda t: (t['score'] is None, -(t['score'] or 0), t['mamba_rank'] if t['score'] is not None else t['seed']))
-        winners = {t['team_key'] for t in rows[:advance]} if final else set()
+        matchups = []
+        if week == 14:
+            by_seed = {t['seed']: t for t in rows}
+            for high, low in ((7, 10), (8, 9)):
+                pair = [by_seed[s] for s in (high, low) if s in by_seed]
+                winner = min(pair, key=lambda t: (-t['score'], t['mamba_rank']))['team_key'] if final and len(pair) == 2 else None
+                matchups.append({'seed': high, 'teams': pair, 'winner': winner})
+            winners = {m['winner'] for m in matchups if m['winner']}
+        else:
+            winners = {t['team_key'] for t in rows[:advance]} if final else set()
         rounds.append({'week': week, 'title': title, 'count': count, 'advance': advance,
-                       'rows': rows, 'final': final, 'started': started,
+                       'rows': rows, 'matchups': matchups, 'final': final, 'started': started,
                        'status': 'Final' if final else 'Live' if started else 'Upcoming',
                        'missing_slots': count - len(rows), 'winners': sorted(winners),
                        'stale': bool(result.get('stale')), 'projection_error': bool(result.get('projection_error'))})

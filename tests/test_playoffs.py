@@ -20,11 +20,11 @@ def result(scores, final=True, projections=None):
 
 def test_full_tournament_ties_use_mamba_rank_in_every_round():
     results = {14: result({7:50,8:100,9:100,10:100}),
-               15: result({1:0,2:20,3:50,4:50,5:50,6:50,8:50,9:0}),
+               15: result({1:0,2:20,3:50,4:50,5:50,6:50,8:50,10:0}),
                16: result({3:80,4:80,5:80,6:5}), 17: result({3:100,4:100})}
     rounds, champion = p.build_rounds(seeds(), results, 17, True)
-    assert rounds[0]['winners'] == ['t8','t9']
-    assert {r['team_key'] for r in rounds[1]['rows']} == {'t1','t2','t3','t4','t5','t6','t8','t9'}
+    assert rounds[0]['winners'] == ['t10','t8']
+    assert {r['team_key'] for r in rounds[1]['rows']} == {'t1','t2','t3','t4','t5','t6','t8','t10'}
     assert rounds[1]['winners'] == ['t3','t4','t5','t6']
     assert rounds[2]['winners'] == ['t3','t4']
     assert champion['team_key'] == 't3'
@@ -53,7 +53,7 @@ def test_stat_correction_rebuilds_all_downstream_entrants():
     results[14]['scores']['t10'] = 100
     after,_ = p.build_rounds(seeds(), results,16,True)
     assert {t['team_key'] for t in before[1]['rows']} != {t['team_key'] for t in after[1]['rows']}
-    assert 't10' in after[1]['winners'] and 't8' not in after[1]['winners']
+    assert 't10' in after[1]['winners'] and 't7' not in {t['team_key'] for t in after[1]['rows']}
 
 
 def test_team_points_coverage_and_complete_set_required():
@@ -179,3 +179,32 @@ def test_updated_heading_and_distinct_rule_bullets(monkeypatch):
     assert '<ul class="playoff-rule-notes">' in response.text
     assert 'better final Week 13 Mamba rank' in response.text
     assert 'better original Week 13 hybrid seed' not in response.text
+
+
+def test_playin_advances_one_per_pair_not_top_two_scores():
+    rounds, _ = p.build_rounds(seeds(), {14: result({7:140, 10:130, 8:80, 9:90})}, 15, True)
+    assert rounds[0]['winners'] == ['t7', 't9']
+    assert [[t['seed'] for t in m['teams']] for m in rounds[0]['matchups']] == [[7,10],[8,9]]
+    assert {t['seed'] for t in rounds[1]['rows']} == {1,2,3,4,5,6,7,9}
+
+
+def test_playin_detail_uses_selected_pair_and_week14_rosters(monkeypatch):
+    from app import yahoo_matchup_detail as detail
+    c = client(monkeypatch, 13)
+    rounds, champion = p.build_rounds(seeds(), {}, 13, False)
+    monkeypatch.setattr(p, 'load_playoffs', lambda *args: {'rounds': rounds, 'locked': False})
+    monkeypatch.setattr(p, 'cached', lambda key, ttl, fn: (fn(), 100, False))
+    calls = []
+    def roster(request, league, team, week):
+        calls.append((team['team_key'], week))
+        return {'starters': [{'name':'Week 14 Starter', 'selected_position':'QB','points':None}], 'bench': []}
+    monkeypatch.setattr(detail, '_load_team_roster', roster)
+    response = c.get('/playoffs/matchup?season=2026&seed=7')
+    assert response.status_code == 200
+    assert calls == [('t7',14),('t10',14)]
+    assert 'Week 14 Starter' in response.text and 'Back to Playoffs' in response.text
+    assert 'Provisional matchup' in response.text
+    calls.clear()
+    assert c.get('/playoffs/matchup?season=2026&seed=8').status_code == 200
+    assert calls == [('t8',14),('t9',14)]
+    assert c.get('/playoffs/matchup?season=2026&seed=9').status_code == 422

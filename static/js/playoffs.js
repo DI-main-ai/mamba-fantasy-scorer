@@ -51,11 +51,27 @@
       card.setAttribute('aria-label', `Week ${round.week} ${round.title}`);
       const header = el('header','playoff-round-header'), top = el('div');
       top.append(el('span','playoff-week',`Week ${round.week}`),el('span','playoff-state',round.status));
-      header.append(top,el('h3','',round.title),el('p','',round.week === 17 ? '2 teams · 1 champion' : `${round.count} teams · top ${round.advance} advance`)); card.append(header);
+      header.append(top,el('h3','',round.title),el('p','',round.week === 14 ? '7 vs 10 · 8 vs 9 · winners advance' : round.week === 17 ? '2 teams · 1 champion' : `${round.count} teams · top ${round.advance} advance`)); card.append(header);
       const field = mode === 'projected' && !round.final ? 'projected' : 'score';
       const rows = [...round.rows].sort((a,b) => Number(!valid(a[field]))-Number(!valid(b[field])) || (valid(a[field]) && valid(b[field]) ? b[field]-a[field] : 0) || (valid(a[field]) && valid(b[field]) ? a.mamba_rank-b.mamba_rank : a.seed-b.seed));
       const complete = rows.length === round.count && rows.every(t => valid(t[field]));
-      rows.forEach((team,index) => {
+      if (round.week === 14) {
+        (round.matchups || []).forEach(matchup => {
+          const link = el('a', 'playoff-playin-matchup');
+          link.href = `/playoffs/matchup?season=${state.season}&seed=${matchup.seed}`;
+          link.append(el('div', 'playoff-playin-label', `Seed ${matchup.seed} vs Seed ${17 - matchup.seed}`));
+          const pair = matchup.teams;
+          const ready = pair.length === 2 && pair.every(t => valid(t[field]));
+          const leader = ready ? [...pair].sort((a,b) => b[field]-a[field] || a.mamba_rank-b.mamba_rank)[0].team_key : null;
+          pair.forEach(team => {
+            const won = matchup.winner === team.team_key;
+            const status = round.final ? (won ? 'Advanced' : 'Eliminated') : !state.locked ? 'Provisional seed' : round.started && ready ? (leader === team.team_key ? (mode === 'projected' ? 'Projected winner' : 'Currently leading') : 'Currently trailing') : '';
+            link.append(teamRow(team, status, round.final ? (won ? 'advancing' : 'eliminated') : ''));
+          });
+          link.append(el('div', 'playoff-playin-link', 'View lineup & player points →'));
+          card.append(link);
+        });
+      } else rows.forEach((team,index) => {
         let status = '', color = '';
         if (round.final) { const won = round.winners.includes(team.team_key); status = won ? (round.week === 17 ? 'Champion' : 'Advanced') : (round.week === 17 ? 'Runner-up' : 'Eliminated'); color = won ? 'advancing' : 'eliminated'; }
         else if (round.started && complete) { const advancing = index < round.advance; status = advancing ? (mode === 'projected' ? 'Projected to advance' : 'Currently advancing') : 'Below the cut'; color = advancing ? 'advancing' : ''; }

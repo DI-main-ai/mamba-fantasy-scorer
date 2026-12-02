@@ -26,7 +26,7 @@
 .header-week-arrow:focus-visible { outline:2px solid var(--gold,#fdb927); outline-offset:2px; }
 @media(max-width:700px) { .header-week-arrow { width:40px; height:40px; } .header-week-nav { gap:4px; } }
 </style>
-<link rel="stylesheet" href="{{ url_for('static', path='css/playoffs.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', path='css/playoffs.css') }}?v=5">
 </head>
 <body{% if view_mode == 'playoffs' %} class="playoffs-mode"{% elif view_mode in ['projected', 'ros'] %} class="projected-mode{% if view_mode == 'ros' %} ros-mode{% endif %}"{% endif %}>
     <header class="site-header">

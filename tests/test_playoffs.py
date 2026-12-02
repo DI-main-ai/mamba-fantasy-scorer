@@ -208,3 +208,21 @@ def test_playin_detail_uses_selected_pair_and_week14_rosters(monkeypatch):
     assert c.get('/playoffs/matchup?season=2026&seed=8').status_code == 200
     assert calls == [('t8',14),('t9',14)]
     assert c.get('/playoffs/matchup?season=2026&seed=9').status_code == 422
+
+
+def test_week14_preview_projections_visible_without_locking_or_advancing(monkeypatch):
+    initial = data(13)
+    initial['matchups'][0]['status'] = 'midevent'
+    monkeypatch.setattr(p, 'cached', lambda key, ttl, fn: (fn(), 100, False))
+    calls = []
+    def totals(request, league, week, keys, season=None):
+        calls.append((week, keys))
+        return {key: {'total': 101.25} for key in keys}
+    monkeypatch.setattr(p, 'live_team_totals', totals)
+    state = p.load_playoffs(None, initial, initial['season'])
+    assert calls == [(14, {'t7','t8','t9','t10'})]
+    playin = state['rounds'][0]
+    assert not state['locked'] and not playin['final']
+    assert all(t['projected'] == 101.25 and t['score'] is None for t in playin['rows'])
+    assert all(t['projected'] == 101.25 for m in playin['matchups'] for t in m['teams'])
+    assert playin['winners'] == [] and len(state['rounds'][1]['rows']) == 6

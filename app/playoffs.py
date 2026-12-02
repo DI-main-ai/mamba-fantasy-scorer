@@ -112,7 +112,7 @@ def build_rounds(seeds, results, current_week, locked):
         final = locked and complete and bool(result.get('final'))
         started = locked and week <= current_week and complete
         rows = [{**t, 'score': number(scores.get(t['team_key'])) if locked and week <= current_week else None,
-                 'projected': number(result.get('projections', {}).get(t['team_key'])) if locked and week <= current_week else None}
+                 'projected': number(result.get('projections', {}).get(t['team_key']))}
                 for t in entrants]
         for row in rows:
             if final:
@@ -230,6 +230,22 @@ def load_playoffs(request, data, season):
             except Exception:
                 results[current]['projection_error'] = True
                 warnings.append('Live projections are temporarily unavailable; actual scores are still shown.')
+    # Preview the play-in using the selected Week 14 starters even before
+    # regular-season seeds lock. Forecasts never advance provisional entrants.
+    if current < 14:
+        preview_keys = {t['team_key'] for t in seeds if 7 <= t['seed'] <= 10}
+        if len(preview_keys) == 4:
+            try:
+                preview, stamp, stale = cached(f"{league}:preview:14:{','.join(sorted(preview_keys))}", 45,
+                    lambda: live_team_totals(request, league, 14, preview_keys, season=season))
+                results[14] = {'projections': {key: value['total'] for key, value in preview.items()},
+                               'projection_error': stale}
+                updated.append(stamp)
+                if stale:
+                    warnings.append('Week 14 projections are temporarily stale; showing the last available totals.')
+            except Exception:
+                results[14] = {'projection_error': True}
+                warnings.append('Week 14 starter projections are temporarily unavailable; retrying automatically.')
     rounds, champion = build_rounds(seeds, results, current, locked)
     return {'season': season, 'current_week': current, 'active_round': max(14, min(current, 17)),
             'locked': locked, 'seeds': seeds, 'byes': seeds[:6], 'outside': seeds[10:],

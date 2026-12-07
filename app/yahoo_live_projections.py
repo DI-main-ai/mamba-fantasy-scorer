@@ -15,6 +15,12 @@ _validated = {}
 RESERVES = {'BN', 'IR', 'IR+', 'IL', 'IL+', 'NA'}
 
 
+def _team_abbreviation(value):
+    """Use the same NFL identifiers for Yahoo players and ESPN game status."""
+    abbreviation = str(value or '').strip().upper()
+    return {'WAS': 'WSH', 'JAC': 'JAX', 'LA': 'LAR'}.get(abbreviation, abbreviation)
+
+
 def completed_teams(week, season=None):
     year = season if season is not None else datetime.now(timezone.utc).year
     url = f'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={year}&seasontype=2&week={week}'
@@ -23,14 +29,15 @@ def completed_teams(week, season=None):
     events = payload.get('events', [])
     if not events:
         raise RuntimeError('NFL game status unavailable; retaining the previous dashboard.')
-    return {c['team']['abbreviation'].upper() for e in events if e.get('status', {}).get('type', {}).get('completed')
+    return {_team_abbreviation(c['team']['abbreviation']) for e in events if e.get('status', {}).get('type', {}).get('completed')
             for competition in e.get('competitions', []) for c in competition.get('competitors', [])}
 
 
 def player_projection(resource, week, finished=None):
     # Live is already the projected final total, not remaining points.
-    team = str(_scalar_map(resource).get('editorial_team_abbr') or '').upper()
-    keys = ('player_points',) if team in (finished or set()) else ('player_live_projected_points', 'player_projected_points')
+    team = _team_abbreviation(_scalar_map(resource).get('editorial_team_abbr'))
+    finished = {_team_abbreviation(value) for value in (finished or set())}
+    keys = ('player_points',) if team in finished else ('player_live_projected_points', 'player_projected_points')
     for key in keys:
         for node in _walk_values_for_key(resource, key):
             fields = _scalar_map(node)
